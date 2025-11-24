@@ -1,0 +1,5 @@
+{
+  "name": "NutriSim - Simulador de Emagrecimento",
+  "description": "Ferramenta profissional para nutricionistas simularem a perda de peso de pacientes ao longo de 12 semanas baseada na TMB e déficit calórico.",
+  "requestFramePermissions": []
+}
