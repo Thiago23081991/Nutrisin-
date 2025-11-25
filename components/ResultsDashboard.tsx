@@ -1,6 +1,7 @@
+
 import React, { useRef, useState, Suspense, lazy } from 'react';
 import { SimulationResult, PatientData, Gender } from '../types';
-import { Activity, Flame, TrendingDown, Scale, Printer, FileText, Download, Bold, Italic, List, FilePenLine, Loader2 } from 'lucide-react';
+import { Activity, Flame, TrendingDown, Scale, Printer, FileText, Download, Bold, Italic, List, FilePenLine, Loader2, AlertCircle, HeartPulse, Stethoscope } from 'lucide-react';
 
 // Lazy load the chart component to improve initial render performance 
 // and isolate heavy charting logic.
@@ -73,7 +74,67 @@ const ResultsDashboard: React.FC<ResultsDashboardProps> = ({ results, data, isDa
     }
   };
 
+  const getComorbidityLabels = () => {
+    const labels: string[] = [];
+    if (data.comorbidities.includes('dm1')) labels.push('Diabetes T1');
+    if (data.comorbidities.includes('dm2')) labels.push('Diabetes T2');
+    if (data.comorbidities.includes('has')) labels.push('Hipertensão');
+    if (data.comorbidities.includes('sop')) labels.push('SOP');
+    if (data.comorbidities.includes('hypo')) labels.push('Hipotireoidismo');
+    if (data.comorbidities.includes('dlp')) labels.push('Dislipidemia');
+    return labels;
+  };
+
+  const getClinicalAdvice = () => {
+    const advice = [];
+    
+    if (data.comorbidities.includes('dm1') || data.comorbidities.includes('dm2')) {
+      advice.push({
+        title: 'Manejo do Diabetes',
+        text: 'Priorizar carboidratos de baixo índice glicêmico e fibras. Atenção ao fracionamento das refeições para evitar picos glicêmicos. Se em uso de insulina/hipoglicemiantes, monitorar risco de hipoglicemia com o déficit calórico.'
+      });
+    }
+    
+    if (data.comorbidities.includes('has')) {
+      advice.push({
+        title: 'Controle Hipertensivo',
+        text: 'Adoção da estratégia DASH recomendada. Atenção ao consumo de sódio (alimentos ultraprocessados) e estimulo ao consumo de alimentos ricos em potássio e magnésio.'
+      });
+    }
+
+    if (data.comorbidities.includes('sop')) {
+      advice.push({
+        title: 'SOP & Resistência à Insulina',
+        text: 'A perda de peso de 5-10% já melhora significativamente a ovulação e resistência insulínica. Estratégias Low Carb moderadas tendem a ter boa adesão e resultado metabólico.'
+      });
+    }
+
+    if (data.comorbidities.includes('hypo')) {
+      advice.push({
+        title: 'Hipotireoidismo',
+        text: 'Certifique-se que o TSH está controlado medicamentosa. A taxa metabólica pode ser ligeiramente inferior à calculada; monitore a evolução e ajuste o déficit se necessário.'
+      });
+    }
+
+    if (data.comorbidities.includes('dlp')) {
+      advice.push({
+        title: 'Dislipidemia',
+        text: 'Foco na qualidade lipídica: aumentar mono/poliinsaturados (azeite, castanhas, abacate) e reduzir saturados. Aumentar consumo de fibras solúveis (aveia, frutas).'
+      });
+    }
+
+    if (advice.length === 0) {
+      advice.push({
+        title: 'Paciente Sem Comorbidades Relatadas',
+        text: 'Foco na reeducação alimentar e manutenção da massa magra durante o processo de emagrecimento.'
+      });
+    }
+
+    return advice;
+  };
+
   const currentDate = new Date().toLocaleDateString('pt-BR');
+  const activeComorbidities = getComorbidityLabels();
 
   return (
     <div className="space-y-6 animate-fade-in" ref={contentRef}>
@@ -97,16 +158,18 @@ const ResultsDashboard: React.FC<ResultsDashboardProps> = ({ results, data, isDa
                 <span className="font-semibold text-slate-900 dark:text-slate-200">{data.gender === Gender.Male ? 'Masculino' : 'Feminino'}, {data.age} anos</span>
              </div>
              <div>
-                <span className="block text-slate-500 dark:text-slate-400 text-xs">Peso Inicial / Altura</span>
+                <span className="block text-slate-500 dark:text-slate-400 text-xs">Peso / Altura</span>
                 <span className="font-semibold text-slate-900 dark:text-slate-200">{data.weight} kg / {data.height} cm</span>
              </div>
              <div>
-                <span className="block text-slate-500 dark:text-slate-400 text-xs">Dieta Prescrita</span>
+                <span className="block text-slate-500 dark:text-slate-400 text-xs">Dieta / Estratégia</span>
                 <span className="font-semibold text-slate-900 dark:text-slate-200">{data.dietCalories} kcal</span>
              </div>
              <div>
-                <span className="block text-slate-500 dark:text-slate-400 text-xs">Nível Atividade</span>
-                <span className="font-semibold text-slate-900 dark:text-slate-200">{data.activityLevel}</span>
+                <span className="block text-slate-500 dark:text-slate-400 text-xs">Condições Clínicas</span>
+                <span className={`font-semibold ${activeComorbidities.length > 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-200'}`}>
+                  {activeComorbidities.length > 0 ? activeComorbidities.join(', ') : 'Nenhuma'}
+                </span>
              </div>
           </div>
         </div>
@@ -169,6 +232,29 @@ const ResultsDashboard: React.FC<ResultsDashboardProps> = ({ results, data, isDa
           <div className="text-2xl font-bold text-slate-800 dark:text-slate-100">{results.weeklyLossRate > 0 ? '-' : '+'}{Math.abs(results.weeklyLossRate)} <span className="text-xs font-normal text-slate-400">kg</span></div>
         </div>
       </div>
+
+      {/* Clinical Alerts - New Section */}
+      {data.comorbidities.length > 0 && (
+        <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border-l-4 border-l-teal-500 border-y border-r border-slate-200 dark:border-slate-800 p-6 print-break-inside-avoid transition-colors">
+           <div className="flex items-center gap-2 mb-4">
+             <HeartPulse className="text-teal-600 dark:text-teal-400" size={24} />
+             <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Conduta Clínica & Alertas</h3>
+           </div>
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             {getClinicalAdvice().map((item, idx) => (
+               <div key={idx} className="bg-slate-50 dark:bg-slate-800 p-4 rounded-lg">
+                 <h4 className="text-sm font-bold text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-2">
+                   <AlertCircle size={14} className="text-teal-500" />
+                   {item.title}
+                 </h4>
+                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                   {item.text}
+                 </p>
+               </div>
+             ))}
+           </div>
+        </div>
+      )}
 
       {/* Chart */}
       <div className="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 print-break-inside-avoid transition-colors">

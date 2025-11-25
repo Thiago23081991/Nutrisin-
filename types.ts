@@ -1,3 +1,4 @@
+
 export enum Gender {
   Male = 'male',
   Female = 'female',
@@ -18,6 +19,7 @@ export interface PatientData {
   height: number; // cm
   activityLevel: ActivityLevel;
   dietCalories: number; // kcal
+  comorbidities: string[]; // Lista de IDs das comorbidades
 }
 
 export interface WeeklyProjection {
