@@ -1,7 +1,8 @@
 
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { PatientData, Gender, ActivityLevel } from '../types';
-import { Calculator, ChevronRight, Utensils, Zap, Activity, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Calculator, ChevronRight, Utensils, Zap, Activity, AlertTriangle, CheckCircle2, User } from 'lucide-react';
 
 interface InputFormProps {
   onCalculate: (data: PatientData) => void;
@@ -21,6 +22,7 @@ const COMORBIDITY_OPTIONS = [
 
 const InputForm: React.FC<InputFormProps> = ({ onCalculate }) => {
   const [formData, setFormData] = useState<PatientData>({
+    patientName: '',
     gender: Gender.Female,
     age: 30,
     weight: 70,
@@ -38,7 +40,7 @@ const InputForm: React.FC<InputFormProps> = ({ onCalculate }) => {
     setFormData(prev => {
       const newData = {
         ...prev,
-        [name]: name === 'gender' ? value : Number(value)
+        [name]: name === 'gender' ? value : (name === 'patientName' ? value : Number(value))
       };
       return newData;
     });
@@ -151,6 +153,24 @@ const InputForm: React.FC<InputFormProps> = ({ onCalculate }) => {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         
+        {/* Patient Name */}
+        <div>
+          <label htmlFor="patientName" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nome do Paciente</label>
+          <div className="relative">
+            <input
+              type="text"
+              id="patientName"
+              name="patientName"
+              placeholder="Ex: João da Silva"
+              required
+              value={formData.patientName}
+              onChange={handleChange}
+              className="w-full px-3 py-2 pl-10 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent bg-white dark:bg-slate-800 text-slate-900 dark:text-white transition-colors"
+            />
+            <User size={18} className="absolute left-3 top-2.5 text-slate-400" />
+          </div>
+        </div>
+
         {/* Gender Selection */}
         <div>
           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Sexo Biológico</label>

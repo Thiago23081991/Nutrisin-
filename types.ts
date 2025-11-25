@@ -1,4 +1,5 @@
 
+
 export enum Gender {
   Male = 'male',
   Female = 'female',
@@ -13,6 +14,7 @@ export enum ActivityLevel {
 }
 
 export interface PatientData {
+  patientName: string; // Nome do Paciente
   gender: Gender;
   age: number;
   weight: number; // kg
