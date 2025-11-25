@@ -12,8 +12,8 @@
           extend: {
             colors: {
               slate: {
-                750: '#2d3748', // Custom shade for dark mode cards if needed
-                850: '#1a202c', // Custom darker background
+                750: '#2d3748', 
+                850: '#1a202c',
                 950: '#0f172a',
               }
             }
@@ -105,6 +105,8 @@
   "imports": {
     "react/": "https://aistudiocdn.com/react@^19.2.0/",
     "react": "https://aistudiocdn.com/react@^19.2.0",
+    "vite": "https://aistudiocdn.com/vite@^7.2.4",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
     "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
     "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0",
     "recharts": "https://aistudiocdn.com/recharts@^3.5.0"
@@ -114,5 +116,7 @@
 </head>
   <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-300">
     <div id="root"></div>
+    <!-- Entry point script for Vite -->
+    <script type="module" src="/index.tsx"></script>
   </body>
 </html>

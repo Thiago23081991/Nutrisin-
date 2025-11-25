@@ -30,6 +30,11 @@ const ResultsDashboard: React.FC<ResultsDashboardProps> = ({ results, data, isDa
   const handleExportPDF = () => {
     const element = contentRef.current;
     
+    if (!element) {
+      console.error("Elemento de conteúdo não encontrado para exportação.");
+      return;
+    }
+    
     // Temporarily force light mode for PDF generation if in dark mode
     // This saves ink and looks more professional on printed PDFs
     const wasDark = document.documentElement.classList.contains('dark');
@@ -53,6 +58,11 @@ const ResultsDashboard: React.FC<ResultsDashboardProps> = ({ results, data, isDa
         // Restore dark mode if it was active
         if (wasDark) {
            document.documentElement.classList.add('dark');
+        }
+      }).catch((err: any) => {
+        console.error("Erro ao gerar PDF:", err);
+        if (wasDark) {
+          document.documentElement.classList.add('dark');
         }
       });
     } else {
